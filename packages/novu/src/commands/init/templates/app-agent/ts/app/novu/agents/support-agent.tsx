@@ -5,7 +5,9 @@ import { Actions, agent, Button, Card, CardText } from '@novu/framework';
  * Novu calls these handlers whenever a user sends a message or clicks an action
  * in a connected channel (Slack, Teams, in-app, etc.).
  */
-export const supportAgent = agent('support-agent', {
+export const supportAgent = agent(
+  'support-agent',
+  {
   onMessage: async (message, ctx) => {
     const firstName = ctx.subscriber?.firstName;
     const text = (message.text ?? '').toLowerCase();
@@ -55,4 +57,8 @@ export const supportAgent = agent('support-agent', {
       return `Topic set to **${action.value}**. Describe your issue and I'll help.`;
     }
   },
-});
+  {
+    name: 'Support Agent',
+    description: 'Self-hosted Novu agent deployed on Vercel',
+  }
+);
