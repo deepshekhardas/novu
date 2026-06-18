@@ -32,16 +32,22 @@ export function resolveRuntimeProviderId(runtime: AgentRuntimeChoice): AgentRunt
       return AgentRuntimeProviderIdEnum.Anthropic;
     case 'claude-aws':
       return AgentRuntimeProviderIdEnum.AnthropicAws;
+    case 'custom-code': {
+      const unreachable: never = runtime;
+
+      throw new Error(`Managed runtime integration is not applicable for ${unreachable}`);
+    }
   }
 }
 
-export function resolveRuntimeFromOptions(options: ConnectCommandOptions): AgentRuntimeChoice | undefined {
-  const runtime = options.runtime;
-  if (!runtime || runtime === 'chat-sdk') {
+export function resolveRuntimeFromOptions(
+  options: ConnectCommandOptions
+): Exclude<AgentRuntimeChoice, 'custom-code'> | undefined {
+  if (!options.runtime || options.runtime === 'custom-code' || options.runtime === 'chat-sdk') {
     return undefined;
   }
 
-  return runtime;
+  return options.runtime;
 }
 
 export async function resolveAgentRuntimeIntegration(

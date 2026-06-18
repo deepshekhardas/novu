@@ -4,9 +4,11 @@ export type ChannelChoice = 'slack' | 'email' | 'whatsapp' | 'telegram' | 'teams
 
 export const CHANNEL_CHOICES: readonly ChannelChoice[] = ['slack', 'email', 'whatsapp', 'telegram', 'teams', 'skip'];
 
-export type AgentRuntimeChoice = 'demo' | 'claude' | 'claude-aws';
+export type ManagedAgentRuntimeChoice = 'demo' | 'claude' | 'claude-aws';
 
-export const AGENT_RUNTIME_CHOICES: readonly AgentRuntimeChoice[] = ['demo', 'claude', 'claude-aws'];
+export type AgentRuntimeChoice = ManagedAgentRuntimeChoice | 'custom-code';
+
+export const AGENT_RUNTIME_CHOICES: readonly AgentRuntimeChoice[] = ['demo', 'claude', 'claude-aws', 'custom-code'];
 
 /** Unified agent setup mode — managed runtimes plus self-hosted Chat SDK. */
 export type AgentConnectMode = AgentRuntimeChoice | 'chat-sdk';
@@ -53,10 +55,12 @@ export interface ConnectCommandOptions {
   /** Pre-fill the agent description, skipping the input screen. Enables non-interactive runs. */
   prompt?: string;
   /**
-   * Agent runtime for new managed agents, or `chat-sdk` for a self-hosted bridge agent.
-   * `demo` uses Novu's demo Claude integration (default).
+   * Agent runtime for new agents. `demo` uses Novu's demo Claude integration (default).
+   * `claude` and `claude-aws` require your own credentials unless an integration already exists.
+   * `custom-code` reuses an existing self-hosted agent and skips managed agent creation.
    */
-  runtime?: AgentConnectMode;
+  runtime?: AgentRuntimeChoice;
+  /** Existing self-hosted agent to connect channels to (required with `--runtime custom-code` in --ci mode). */
   /** Use an existing agent-runtime integration instead of creating one. */
   agentIntegrationId?: string;
   /** Anthropic API key for `--runtime claude` non-interactive runs. */
