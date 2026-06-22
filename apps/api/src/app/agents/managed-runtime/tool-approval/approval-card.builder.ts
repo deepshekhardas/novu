@@ -6,7 +6,7 @@ import type { SlackNativeDelivery } from '../../conversation-runtime/egress/slac
 import type { ReplyContentDto } from '../../shared/dtos/agent-reply-payload.dto';
 import { AgentPlatformEnum } from '../../shared/enums/agent-platform.enum';
 
-const MCP_TOOL_APPROVAL_ACTION_PREFIX = 'mcp-approval' as const;
+export const MCP_TOOL_APPROVAL_ACTION_PREFIX = 'mcp-approval' as const;
 const DIRECT_TOOL_APPROVAL_ACTION_PREFIX = 'direct-approval' as const;
 
 type ToolApprovalActionPrefix = typeof MCP_TOOL_APPROVAL_ACTION_PREFIX | typeof DIRECT_TOOL_APPROVAL_ACTION_PREFIX;
@@ -437,8 +437,70 @@ function buildDirectToolApprovalSlackBlocks(tool: PendingToolApproval): SlackNat
   };
 }
 
+/** WhatsApp Cloud API + @chat-adapter/whatsapp reply-button limits. */
+const WHATSAPP_MAX_REPLY_BUTTONS = 3;
+const WHATSAPP_MAX_BUTTON_TITLE_LENGTH = 20;
+
+function truncateWhatsAppButtonLabel(label: string): string {
+  if (label.length <= WHATSAPP_MAX_BUTTON_TITLE_LENGTH) {
+    return label;
+  }
+
+  return `${label.slice(0, WHATSAPP_MAX_BUTTON_TITLE_LENGTH - 1)}…`;
+}
+
+export function buildToolApprovalWhatsAppCard(tool: PendingToolApproval): Record<string, unknown> {
+  const isMcpTool = tool.mcpServerName !== undefined;
+  const prefix = isMcpTool ? MCP_TOOL_APPROVAL_ACTION_PREFIX : DIRECT_TOOL_APPROVAL_ACTION_PREFIX;
+  const toolLabel = isMcpTool ? mcpToolLabel(tool) : directToolLabel(tool);
+
+  const persistId = isMcpTool
+    ? buildMcpToolApprovalPersistActionId('approve-tool', tool)
+    : buildDirectToolApprovalPersistActionId(tool);
+
+  const buttons = [
+    {
+      type: 'button',
+      id: buildToolApprovalActionId(prefix, 'deny', tool.toolUseId),
+      label: 'Deny',
+      style: 'default',
+      value: toolLabel,
+    },
+    {
+      type: 'button',
+      id: buildToolApprovalActionId(prefix, 'approve', tool.toolUseId),
+      label: 'Approve once',
+      style: 'primary',
+      value: toolLabel,
+    },
+    {
+      type: 'button',
+      id: persistId,
+      label: truncateWhatsAppButtonLabel('Always allow tool'),
+      style: 'default',
+      value: toolLabel,
+    },
+  ].slice(0, WHATSAPP_MAX_REPLY_BUTTONS);
+
+  return {
+    type: 'card',
+    title: 'Tool approval required',
+    subtitle: toolLabel,
+    children: [
+      {
+        type: 'actions',
+        children: buttons,
+      },
+    ],
+  };
+}
+
 export function getToolApprovalCard(params: { platform?: string; tool: PendingToolApproval }): ManagedCardDelivery {
   const isMcpTool = params.tool.mcpServerName !== undefined;
+
+  if (params.platform === AgentPlatformEnum.WHATSAPP) {
+    return { content: { card: buildToolApprovalWhatsAppCard(params.tool) } };
+  }
 
   if (isMcpTool) {
     const content: ReplyContentDto = { card: buildMcpToolApprovalCard(params.tool) };
