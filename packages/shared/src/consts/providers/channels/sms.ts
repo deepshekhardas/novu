@@ -39,6 +39,7 @@ import {
   termiiConfig,
   twilioConfig,
   unifonicConfig,
+  valueFirstConfig,
 } from '../credentials';
 import { IProviderConfig } from '../provider.interface';
 
@@ -358,5 +359,13 @@ export const smsProviders: IProviderConfig[] = [
     credentials: ruachSmsConfig,
     docReference: 'https://docs.ruach.ng/',
     logoFileName: { light: 'ruach-sms.svg', dark: 'ruach-sms.svg' },
+  },
+  {
+    id: SmsProviderIdEnum.ValueFirst,
+    displayName: 'ValueFirst',
+    channel: ChannelTypeEnum.SMS,
+    credentials: valueFirstConfig,
+    docReference: 'https://product-user-guide.vfirst.com/xml/',
+    logoFileName: { light: 'valuefirst.svg', dark: 'valuefirst.svg' },
   },
 ];
