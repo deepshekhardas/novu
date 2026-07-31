@@ -19,6 +19,12 @@ type LinkInputPopoverProps = {
   tooltip?: string;
   placeholder?: string;
 
+  /**
+   * Optional row rendered above the URL input (e.g. an upload action).
+   * Receives a callback that closes the popover.
+   */
+  renderAction?: (close: () => void) => React.ReactNode;
+
   editor: Editor;
 };
 
@@ -28,6 +34,7 @@ export function LinkInputPopover(props: LinkInputPopoverProps) {
     onValueChange,
     tooltip,
     icon: Icon = Link,
+    renderAction,
     editor,
     placeholder,
 
@@ -92,6 +99,8 @@ export function LinkInputPopover(props: LinkInputPopoverProps) {
         sideOffset={8}
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
+        {renderAction?.(() => setIsOpen(false))}
+
         <form
           onSubmit={(e) => {
             e.preventDefault();

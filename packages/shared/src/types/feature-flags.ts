@@ -201,6 +201,8 @@ export enum FeatureFlagsKeysEnum {
    * `IS_SUBSCRIBER_CHAT_OAUTH_HMAC_REQUIRED_ENABLED=false` to disable enforcement.
    */
   IS_SUBSCRIBER_CHAT_OAUTH_HMAC_REQUIRED_ENABLED = 'IS_SUBSCRIBER_CHAT_OAUTH_HMAC_REQUIRED_ENABLED',
+  /** Enable image asset upload (drag/drop, paste, file picker) in the Maily email editor. Requires object storage to be configured on the API. Create the boolean in LaunchDarkly for cloud, or set `VITE_IS_EMAIL_ASSET_UPLOAD_ENABLED` when self-hosted. */
+  IS_EMAIL_ASSET_UPLOAD_ENABLED = 'IS_EMAIL_ASSET_UPLOAD_ENABLED',
 
   // String flags
   CF_SCHEDULER_MODE = 'CF_SCHEDULER_MODE', // Values: "off" | "shadow" | "live" | "complete"
