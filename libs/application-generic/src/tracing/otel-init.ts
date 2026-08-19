@@ -39,7 +39,7 @@ function buildResource(serviceName: string, version: string) {
  * MUST be called before any other imports (especially before newrelic and NestJS
  * bootstrap) so auto-instrumentations can properly patch HTTP, MongoDB, Bull, etc.
  *
- * All standard OTEL SDK environment variables are honoured natively — no custom
+ * All standard OTEL SDK environment variables are honoured natively ΓÇö no custom
  * parsing needed. Plug in any OTLP-compatible backend with:
  *
  *   ENABLE_OTEL=true
@@ -65,10 +65,10 @@ function buildResource(serviceName: string, version: string) {
  *
  * Novu-specific knobs (not standard OTEL):
  *   ENABLE_OTEL=true|false                   (default: false)
- *   ENABLE_OTEL_LOGS=true|false              (default: false — opt-in OTLP log export)
- *   OTEL_LOG_LEVEL=none|error|warn|info|debug|verbose|all  (default: warn — SDK diagnostic logging)
+ *   ENABLE_OTEL_LOGS=true|false              (default: false ΓÇö opt-in OTLP log export)
+ *   OTEL_LOG_LEVEL=none|error|warn|info|debug|verbose|all  (default: warn ΓÇö SDK diagnostic logging)
  *   OTEL_PROMETHEUS_PORT=9464                (default: 9464)
- *   OTEL_CAPTURE_DB_STATEMENTS=true|false    (default: false — opt-in; serialises query/command
+ *   OTEL_CAPTURE_DB_STATEMENTS=true|false    (default: false ΓÇö opt-in; serialises query/command
  *                                             payloads into db.statement spans. Disable in
  *                                             production if queries contain sensitive data.)
  */
@@ -96,7 +96,7 @@ export function startOtel(serviceName: string, version: string): NodeSDK | undef
   const captureDbStatements = process.env.OTEL_CAPTURE_DB_STATEMENTS === 'true';
 
   /*
-   * Metrics readers — both run simultaneously:
+   * Metrics readers ΓÇö both run simultaneously:
    *
    * 1. OTLPMetricExporter (push): sends metrics to your OTLP backend every 60 s.
    *    Reads the same standard env vars as traces/logs:
@@ -158,7 +158,7 @@ export function startOtel(serviceName: string, version: string): NodeSDK | undef
     ],
     metricReaders,
     // Multiple @opentelemetry/sdk-logs versions coexist via nestjs-otel@6.2.0's
-    // older transitive deps — their LogRecordProcessor shapes diverged in 0.202→0.203.
+    // older transitive deps ΓÇö their LogRecordProcessor shapes diverged in 0.202ΓåÆ0.203.
     // biome-ignore lint/suspicious/noExplicitAny: version mismatch workaround
     logRecordProcessors: logRecordProcessors as any,
     contextManager: new AsyncLocalStorageContextManager(),
@@ -174,9 +174,14 @@ export function startOtel(serviceName: string, version: string): NodeSDK | undef
       getNodeAutoInstrumentations({
         '@opentelemetry/instrumentation-fs': { enabled: false },
         '@opentelemetry/instrumentation-dns': { enabled: false },
+        /* NestJS Router instrumentation attaches a 'finish' listener per router
+         * layer a request traverses, blowing past Node's 10-listener cap on
+         * ServerResponse and logging MaxListenersExceededWarning on every request.
+         */
+        '@opentelemetry/instrumentation-router': { enabled: false },
 
         /*
-         * MongoDB driver — produces spans with net.peer.name, db.system, etc.
+         * MongoDB driver ΓÇö produces spans with net.peer.name, db.system, etc.
          * that observability tools use to build service maps and show
          * upstream/downstream dependencies. enhancedDatabaseReporting captures
          * command payloads (opt-in via OTEL_CAPTURE_DB_STATEMENTS).
@@ -186,7 +191,7 @@ export function startOtel(serviceName: string, version: string): NodeSDK | undef
         },
 
         /*
-         * Mongoose ORM instrumentation disabled — its suppressInternalInstrumentation
+         * Mongoose ORM instrumentation disabled ΓÇö its suppressInternalInstrumentation
          * flag blocks context propagation into the mongodb driver, which kills
          * service-map dependency links. Without suppression it creates duplicate spans.
          * The mongodb driver instrumentation above covers all DB operations with the
@@ -251,7 +256,7 @@ export function startOtel(serviceName: string, version: string): NodeSDK | undef
 
         /*
          * Pino (via nestjs-pino):
-         * The instrumentation is already included in getNodeAutoInstrumentations —
+         * The instrumentation is already included in getNodeAutoInstrumentations ΓÇö
          * do NOT add a separate new PinoInstrumentation() or the pino module gets
          * patched twice, causing duplicate log records.
          *
